@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/bell_ceiling",
+  "textures": {
+    "particle": "summoningbell:block/summoning_bell_bottom",
+    "bar": "summoningbell:block/summoning_bell_bar"
+  }
+}

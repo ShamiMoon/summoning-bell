@@ -1,0 +1,8 @@
+{
+  "block.summoningbell.summoning_bell": "Summoning Bell",
+  "item.summoningbell.summoning_bell": "Summoning Bell",
+  "itemGroup.summoningbell_tab": "Summoning Bell",
+  "tooltip.summoningbell.summoning_bell": "Ring during a village raid to teleport all active raiders near the bell. Triggered by right-click, redstone, arrows, or any projectile.",
+  "message.summoningbell.summoned": "Summoning Bell resonates: %s raiders summoned!",
+  "message.summoningbell.no_raid": "There is no active village raid nearby."
+}

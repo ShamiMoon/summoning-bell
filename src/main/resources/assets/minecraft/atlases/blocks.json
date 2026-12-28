@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "summoningbell:entity/bell/summoning_bell_body"
+    }
+  ]
+}
