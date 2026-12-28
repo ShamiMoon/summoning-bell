@@ -17,14 +17,18 @@ public class ModCreativeTabs {
     public static final RegistryObject<CreativeModeTab> SUMMONING_BELL_TAB =
             CREATIVE_MODE_TABS.register("summoningbell_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.summoningbell_tab"))
-                    .icon(() -> new ItemStack(ModItems.SUMMONING_BELL.get()))
-                    .displayItems((parameters, output) -> output.accept(ModItems.SUMMONING_BELL.get()))
+                    .icon(() -> new ItemStack(ModItems.ADVANCED_SUMMONING_BELL.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.SUMMONING_BELL.get());
+                        output.accept(ModItems.ADVANCED_SUMMONING_BELL.get());
+                    })
                     .build());
 
     public static void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS
                 || event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             event.accept(ModItems.SUMMONING_BELL);
+            event.accept(ModItems.ADVANCED_SUMMONING_BELL);
         }
     }
 }

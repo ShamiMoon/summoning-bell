@@ -1,8 +1,13 @@
 {
   "block.summoningbell.summoning_bell": "Summoning Bell",
   "item.summoningbell.summoning_bell": "Summoning Bell",
+  "block.summoningbell.advanced_summoning_bell": "Advanced Summoning Bell",
+  "item.summoningbell.advanced_summoning_bell": "Advanced Summoning Bell",
   "itemGroup.summoningbell_tab": "Summoning Bell",
   "tooltip.summoningbell.summoning_bell": "Ring during a village raid to teleport all active raiders near the bell. Triggered by right-click, redstone, arrows, or any projectile.",
+  "tooltip.summoningbell.advanced_summoning_bell": "Ring to summon all active raid members and all illager/raider entities in nearby loaded chunks (96 blocks horizontally, 64 vertically), including outposts, patrols, and mansions. Triggered by right-click, redstone, arrows, or any projectile.",
   "message.summoningbell.summoned": "Summoning Bell resonates: %s raiders summoned!",
-  "message.summoningbell.no_raid": "There is no active village raid nearby."
+  "message.summoningbell.summoned_advanced": "Advanced Summoning Bell resonates: %s raiders/illagers summoned!",
+  "message.summoningbell.no_raid": "There is no active village raid nearby.",
+  "message.summoningbell.no_raiders": "There is no active village raid or raider nearby."
 }

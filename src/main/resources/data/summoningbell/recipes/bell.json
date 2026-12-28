@@ -2,19 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "GGG",
+    "SSS",
     "GRG",
-    "I I"
+    "G G"
   ],
   "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
     "G": {
       "item": "minecraft:gold_ingot"
     },
     "R": {
       "item": "minecraft:redstone"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
     }
   },
   "result": {

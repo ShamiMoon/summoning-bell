@@ -4,11 +4,11 @@
   "pattern": [
     "OEO",
     "GBG",
-    "OAO"
+    "OCO"
   ],
   "key": {
     "O": {
-      "item": "minecraft:crying_obsidian"
+      "item": "minecraft:obsidian"
     },
     "E": {
       "item": "minecraft:ender_pearl"
@@ -19,8 +19,8 @@
     "B": {
       "item": "minecraft:bell"
     },
-    "A": {
-      "item": "minecraft:amethyst_shard"
+    "C": {
+      "item": "minecraft:copper_ingot"
     }
   },
   "result": {

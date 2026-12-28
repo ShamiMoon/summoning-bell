@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/bell_floor",
+  "textures": {
+    "particle": "summoningbell:block/advanced_summoning_bell_bottom",
+    "post": "summoningbell:block/advanced_summoning_bell_post",
+    "bar": "summoningbell:block/advanced_summoning_bell_bar"
+  }
+}

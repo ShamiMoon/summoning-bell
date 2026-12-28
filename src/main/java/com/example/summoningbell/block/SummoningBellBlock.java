@@ -10,12 +10,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.raid.Raid;
@@ -34,13 +36,24 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public class SummoningBellBlock extends BellBlock {
     private static final long SUMMON_COOLDOWN_TICKS = 20L;
+    private static final double NEARBY_HORIZONTAL_RADIUS = 96.0D;
+    private static final double NEARBY_VERTICAL_RADIUS = 64.0D;
 
-    public SummoningBellBlock(Properties properties) {
+    private final boolean advanced;
+
+    public SummoningBellBlock(Properties properties, boolean advanced) {
         super(properties);
+        this.advanced = advanced;
+    }
+
+    public boolean isAdvanced() {
+        return this.advanced;
     }
 
     @Nullable
@@ -96,49 +109,73 @@ public class SummoningBellBlock extends BellBlock {
                 direction = level.getBlockState(pos).getValue(FACING);
             }
             bellEntity.onHit(direction);
-            level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 0.85F);
+            float pitch = this.advanced ? 0.85F : 1.0F;
+            level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, pitch);
             level.gameEvent(entity, GameEvent.BLOCK_CHANGE, pos);
-            this.summonRaidEntities((ServerLevel) level, pos, bellEntity, entity instanceof Player player ? player : null);
+            this.summonEntities((ServerLevel) level, pos, bellEntity, entity instanceof Player player ? player : null);
             return true;
         }
         return false;
     }
 
-    private void summonRaidEntities(ServerLevel serverLevel, BlockPos bellPos, SummoningBellBlockEntity bellEntity, @Nullable Player player) {
+    private void summonEntities(ServerLevel serverLevel, BlockPos bellPos, SummoningBellBlockEntity bellEntity, @Nullable Player player) {
         long gameTime = serverLevel.getGameTime();
         if (gameTime - bellEntity.getLastSummonGameTime() < SUMMON_COOLDOWN_TICKS) {
             return;
         }
 
+        Set<Entity> candidates = new LinkedHashSet<>();
+
         Raid raid = serverLevel.getRaidAt(bellPos);
-        if (raid == null || !raid.isActive()) {
+        if (raid != null && raid.isActive()) {
+            for (Raider raider : raid.getAllRaiders()) {
+                if (isSummonableRaider(raider)) {
+                    candidates.add(raider);
+                }
+            }
+        }
+
+        if (this.advanced) {
+            AABB searchBox = new AABB(bellPos).inflate(NEARBY_HORIZONTAL_RADIUS, NEARBY_VERTICAL_RADIUS, NEARBY_HORIZONTAL_RADIUS);
+            List<LivingEntity> nearbyRaiders = serverLevel.getEntitiesOfClass(
+                    LivingEntity.class, searchBox, SummoningBellBlock::isSummonableRaider);
+            candidates.addAll(nearbyRaiders);
+        }
+
+        if (candidates.isEmpty()) {
             if (player != null) {
-                player.displayClientMessage(Component.translatable("message.summoningbell.no_raid"), true);
+                String msgKey = this.advanced ? "message.summoningbell.no_raiders" : "message.summoningbell.no_raid";
+                player.displayClientMessage(Component.translatable(msgKey), true);
             }
             return;
         }
 
         bellEntity.setLastSummonGameTime(gameTime);
 
-        Set<Raider> raiders = raid.getAllRaiders();
         Set<Entity> teleportedRoots = new HashSet<>();
         int summonedCount = 0;
 
-        for (Raider raider : raiders) {
-            if (raider == null || !raider.isAlive() || raider.isRemoved()) {
+        for (Entity target : candidates) {
+            if (!target.isAlive() || target.isRemoved()) {
                 continue;
             }
 
-            Entity root = raider.getRootVehicle();
+            Entity root = target.getRootVehicle();
             if (!teleportedRoots.add(root)) {
                 continue;
             }
 
             Vec3 targetPos = findSafeLandingPos(serverLevel, bellPos, root);
 
-            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    root.getX(), root.getY() + root.getBbHeight() * 0.5D, root.getZ(),
-                    14, 0.35D, 0.5D, 0.35D, 0.03D);
+            if (this.advanced) {
+                serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        root.getX(), root.getY() + root.getBbHeight() * 0.5D, root.getZ(),
+                        14, 0.35D, 0.5D, 0.35D, 0.03D);
+            } else {
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        root.getX(), root.getY() + root.getBbHeight() * 0.5D, root.getZ(),
+                        12, 0.35D, 0.5D, 0.35D, 0.04D);
+            }
             serverLevel.sendParticles(ParticleTypes.PORTAL,
                     root.getX(), root.getY() + root.getBbHeight() * 0.5D, root.getZ(),
                     20, 0.4D, 0.5D, 0.4D, 0.1D);
@@ -146,31 +183,48 @@ public class SummoningBellBlock extends BellBlock {
             root.fallDistance = 0.0F;
             root.teleportTo(targetPos.x, targetPos.y, targetPos.z);
 
-            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    targetPos.x, targetPos.y + 0.5D, targetPos.z,
-                    16, 0.35D, 0.4D, 0.35D, 0.04D);
+            if (this.advanced) {
+                serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        targetPos.x, targetPos.y + 0.5D, targetPos.z,
+                        16, 0.35D, 0.4D, 0.35D, 0.04D);
+            } else {
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        targetPos.x, targetPos.y + 0.5D, targetPos.z,
+                        14, 0.35D, 0.4D, 0.35D, 0.05D);
+            }
 
             summonedCount += highlightRaiders(root);
         }
 
         if (summonedCount > 0) {
-            serverLevel.playSound(null, bellPos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1.2F, 0.9F);
-            serverLevel.playSound(null, bellPos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.5F, 0.85F);
+            serverLevel.playSound(null, bellPos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1.2F, this.advanced ? 0.85F : 1.0F);
+            serverLevel.playSound(null, bellPos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.5F, this.advanced ? 0.8F : 1.0F);
             if (player != null) {
-                player.displayClientMessage(Component.translatable("message.summoningbell.summoned", summonedCount), true);
+                String msgKey = this.advanced ? "message.summoningbell.summoned_advanced" : "message.summoningbell.summoned";
+                player.displayClientMessage(Component.translatable(msgKey, summonedCount), true);
             }
         }
     }
 
+    private static boolean isSummonableRaider(@Nullable Entity entity) {
+        if (entity == null || !entity.isAlive() || entity.isRemoved()) {
+            return false;
+        }
+        if (entity instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null) {
+            return false;
+        }
+        return entity instanceof Raider || entity.getType().is(EntityTypeTags.RAIDERS);
+    }
+
     private static int highlightRaiders(Entity root) {
         int count = 0;
-        if (root instanceof Raider raider && raider.isAlive()) {
-            raider.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
+        if (isSummonableRaider(root) && root instanceof LivingEntity livingRoot) {
+            livingRoot.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
             count++;
         }
         for (Entity passenger : root.getIndirectPassengers()) {
-            if (passenger instanceof Raider raider && raider.isAlive()) {
-                raider.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
+            if (isSummonableRaider(passenger) && passenger instanceof LivingEntity livingPassenger) {
+                livingPassenger.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
                 count++;
             } else if (passenger instanceof LivingEntity living && living.isAlive()) {
                 living.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));

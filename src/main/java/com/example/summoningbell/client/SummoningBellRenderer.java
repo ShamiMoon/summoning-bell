@@ -2,6 +2,7 @@ package com.example.summoningbell.client;
 
 import com.example.summoningbell.SummoningBellMod;
 import com.example.summoningbell.block.entity.SummoningBellBlockEntity;
+import com.example.summoningbell.registry.ModBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -17,9 +18,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public class SummoningBellRenderer implements BlockEntityRenderer<SummoningBellBlockEntity> {
-    public static final Material SUMMONING_BELL_MATERIAL = new Material(
+    public static final Material BASIC_BELL_MATERIAL = new Material(
             TextureAtlas.LOCATION_BLOCKS,
             new ResourceLocation(SummoningBellMod.MODID, "entity/bell/summoning_bell_body")
+    );
+
+    public static final Material ADVANCED_BELL_MATERIAL = new Material(
+            TextureAtlas.LOCATION_BLOCKS,
+            new ResourceLocation(SummoningBellMod.MODID, "entity/bell/advanced_summoning_bell_body")
     );
 
     private final ModelPart bellBody;
@@ -52,7 +58,10 @@ public class SummoningBellRenderer implements BlockEntityRenderer<SummoningBellB
         this.bellBody.xRot = xRot;
         this.bellBody.zRot = zRot;
 
-        VertexConsumer vertexConsumer = SUMMONING_BELL_MATERIAL.buffer(bufferSource, RenderType::entitySolid);
+        Material material = blockEntity.getBlockState().is(ModBlocks.ADVANCED_SUMMONING_BELL.get())
+                ? ADVANCED_BELL_MATERIAL
+                : BASIC_BELL_MATERIAL;
+        VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entitySolid);
         this.bellBody.render(poseStack, vertexConsumer, packedLight, packedOverlay);
     }
 }

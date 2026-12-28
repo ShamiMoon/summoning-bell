@@ -13,6 +13,9 @@ public class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<SummoningBellBlockEntity>> SUMMONING_BELL =
             BLOCK_ENTITIES.register("summoning_bell",
-                    () -> BlockEntityType.Builder.of(SummoningBellBlockEntity::new, ModBlocks.SUMMONING_BELL.get())
-                            .build(null));
+                    () -> BlockEntityType.Builder.of(
+                            SummoningBellBlockEntity::new,
+                            ModBlocks.SUMMONING_BELL.get(),
+                            ModBlocks.ADVANCED_SUMMONING_BELL.get()
+                    ).build(null));
 }

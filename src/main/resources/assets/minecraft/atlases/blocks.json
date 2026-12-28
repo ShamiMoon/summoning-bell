@@ -3,6 +3,10 @@
     {
       "type": "single",
       "resource": "summoningbell:entity/bell/summoning_bell_body"
+    },
+    {
+      "type": "single",
+      "resource": "summoningbell:entity/bell/advanced_summoning_bell_body"
     }
   ]
 }

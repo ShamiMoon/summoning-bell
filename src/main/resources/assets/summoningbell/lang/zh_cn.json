@@ -1,8 +1,13 @@
 {
   "block.summoningbell.summoning_bell": "召集之钟",
   "item.summoningbell.summoning_bell": "召集之钟",
+  "block.summoningbell.advanced_summoning_bell": "进阶召集之钟",
+  "item.summoningbell.advanced_summoning_bell": "进阶召集之钟",
   "itemGroup.summoningbell_tab": "召集之钟",
   "tooltip.summoningbell.summoning_bell": "在村庄袭击中敲响此钟，可将当前袭击的所有袭击者传送至钟的附近（支持右键、红石、箭矢及各类投掷物触发）",
+  "tooltip.summoningbell.advanced_summoning_bell": "敲响此钟可召集当前村庄袭击的所有袭击者，以及附近已加载区块（水平96格/垂直64格）内的所有掠夺者类型单位，包括掠夺者前哨站、巡逻小队与林地府邸（支持右键、红石、箭矢及各类投掷物触发）",
   "message.summoningbell.summoned": "召集之钟共鸣：已将 %s 名袭击者召集至钟旁！",
-  "message.summoningbell.no_raid": "附近没有正在进行的村庄袭击。"
+  "message.summoningbell.summoned_advanced": "进阶召集之钟共鸣：已将 %s 名袭击者/掠夺者召集至钟旁！",
+  "message.summoningbell.no_raid": "附近没有正在进行的村庄袭击。",
+  "message.summoningbell.no_raiders": "附近没有正在进行的村庄袭击或掠夺者单位。"
 }

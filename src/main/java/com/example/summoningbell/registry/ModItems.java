@@ -25,6 +25,16 @@ public class ModItems {
                 @Override
                 public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
                     tooltip.add(Component.translatable("tooltip.summoningbell.summoning_bell")
+                            .withStyle(ChatFormatting.GOLD));
+                    super.appendHoverText(stack, level, tooltip, flag);
+                }
+            });
+
+    public static final RegistryObject<Item> ADVANCED_SUMMONING_BELL = ITEMS.register("advanced_summoning_bell",
+            () -> new BlockItem(ModBlocks.ADVANCED_SUMMONING_BELL.get(), new Item.Properties().rarity(Rarity.RARE)) {
+                @Override
+                public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+                    tooltip.add(Component.translatable("tooltip.summoningbell.advanced_summoning_bell")
                             .withStyle(ChatFormatting.DARK_AQUA));
                     super.appendHoverText(stack, level, tooltip, flag);
                 }

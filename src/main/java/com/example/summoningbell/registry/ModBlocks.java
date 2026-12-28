@@ -19,7 +19,16 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_BLACK)
                     .forceSolidOn()
                     .requiresCorrectToolForDrops()
+                    .strength(4.0F, 6.0F)
+                    .sound(SoundType.ANVIL)
+                    .noOcclusion(), false));
+
+    public static final RegistryObject<Block> ADVANCED_SUMMONING_BELL = BLOCKS.register("advanced_summoning_bell",
+            () -> new SummoningBellBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .forceSolidOn()
+                    .requiresCorrectToolForDrops()
                     .strength(5.0F, 6.0F)
                     .sound(SoundType.ANVIL)
-                    .noOcclusion()));
+                    .noOcclusion(), true));
 }
